@@ -1,0 +1,28 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+crash.log
+
+# Helm
+*.tgz
+charts/
+
+# Секреты
+.env
+*.pem
+*.key
+vault/*.token
+
+# Локальные данные
+.local/
+postgres/patroni/data-*/
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store

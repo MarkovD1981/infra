@@ -1,0 +1,33 @@
+# Минимальные values для apache-airflow/airflow chart
+executor: LocalExecutor
+
+webserver:
+  defaultUser:
+    enabled: true
+    username: admin
+    password: admin
+    email: admin@example.com
+
+postgresql:
+  enabled: true
+
+redis:
+  enabled: false
+
+dags:
+  persistence:
+    enabled: true
+    size: 1Gi
+  gitSync:
+    enabled: true
+    repo: "https://github.com/company/airflow-dags.git"
+    branch: main
+    subPath: "dags"
+
+env:
+  - name: AIRFLOW__CORE__LOAD_EXAMPLES
+    value: "false"
+  - name: AIRFLOW_VAR_DWH_HOST
+    value: "postgres-primary.dwh.svc.cluster.local"
+  - name: AIRFLOW_CONN_DWH_DEFAULT
+    value: "postgresql://dbt_sales:${DBT_SALES_PASSWORD}@postgres-primary.dwh.svc.cluster.local:5432/dwh"

@@ -1,0 +1,48 @@
+name: infra-ci
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - "helm/**"
+      - "postgres/**"
+      - "vault/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Patroni YAML
+        run: |
+          for f in postgres/patroni/patroni-*.yml; do
+            python3 -c "import yaml; yaml.safe_load(open('$f'))"
+          done
+
+      - name: Validate HAProxy
+        run: |
+          docker run --rm -v $PWD/postgres/haproxy:/usr/local/etc/haproxy:ro \
+            haproxy:2.9 haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive terraform/
+      - name: Terraform init (no backend)
+        run: cd terraform && terraform init -backend=false
+      - name: Terraform validate
+        run: cd terraform && terraform validate
+
+      - uses: azure/setup-helm@v4
+      - name: Helm lint
+        run: |
+          helm lint helm/airflow
+          helm lint helm/dbt-runner
+
+  sql-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sqlfluff/sqlfluff-github-action@v1
+        with:
+          paths: postgres/patroni/init

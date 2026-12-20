@@ -1,0 +1,16 @@
+# K8s CronJob/Job для запуска dbt (если не через Airflow)
+image:
+  repository: registry.company.com/dbt-sales
+  tag: latest
+
+schedule: "0 3 * * *"
+command: ["dbt", "build", "--target", "prod"]
+
+env:
+  - name: DBT_PROFILES_DIR
+    value: /app/dbt
+  - name: DBT_SALES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: dbt-sales-secret
+        key: password
