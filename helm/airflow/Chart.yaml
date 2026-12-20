@@ -1,0 +1,9 @@
+apiVersion: v2
+name: airflow
+version: 0.1.0
+description: Airflow wrapper chart
+type: application
+dependencies:
+  - name: airflow
+    version: "1.15.0"
+    repository: "https://airflow.apache.org"
