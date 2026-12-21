@@ -9,9 +9,9 @@ services:
       POSTGRES_PASSWORD: ${DWH_SUPERUSER_PASSWORD:-postgres}
       POSTGRES_DB: ${DWH_DB:-dwh}
     ports:
-      - "5432:5432"
+      - "5440:5432"
     volumes:
-      - ./.local/postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
       - ./postgres/patroni/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DWH_SUPERUSER:-postgres}"]
@@ -27,7 +27,7 @@ services:
       POSTGRES_PASSWORD: airflow
       POSTGRES_DB: airflow
     volumes:
-      - ./.local/airflow-db:/var/lib/postgresql/data
+      - airflow-db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U airflow"]
       interval: 5s
@@ -52,7 +52,7 @@ services:
       - "8080:8080"
     volumes:
       - ./dags:/opt/airflow/dags:ro
-      - ./.local/airflow-logs:/opt/airflow/logs
+      - airflow-logs:/opt/airflow/logs
       - ./plugins:/opt/airflow/plugins:ro
     command: >
       bash -c "
@@ -71,3 +71,8 @@ services:
     ports:
       - "8200:8200"
     command: server -dev
+
+volumes:
+  postgres-data:
+  airflow-db-data:
+  airflow-logs:
