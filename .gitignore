@@ -29,3 +29,9 @@ logs/
 # Helm artifacts
 helm/*/charts/
 helm/*/Chart.lock
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform.lock.hcl
