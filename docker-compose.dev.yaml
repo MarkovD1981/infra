@@ -35,7 +35,7 @@ services:
       retries: 10
 
   airflow:
-    image: apache/airflow:2.9.3
+    build: ./airflow
     container_name: airflow
     depends_on:
       airflow-db:
@@ -48,16 +48,22 @@ services:
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
       _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-admin}
       _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-admin}
+      DWH_HOST: dwh-postgres
+      DWH_PORT: "5432"
+      DBT_SALES_PASSWORD: ${DBT_SALES_PASSWORD:-sales_pass}
+      DBT_CUSTOMERS_PASSWORD: ${DBT_CUSTOMERS_PASSWORD:-customers_pass}
     ports:
       - "8080:8080"
     volumes:
-      - ./dags:/opt/airflow/dags:ro
+      - ../airflow-dags/dags:/opt/airflow/dags:ro
+      - ../dbt-sales:/opt/dbt/dbt-sales
+      - ../dbt-customers:/opt/dbt/dbt-customers
       - airflow-logs:/opt/airflow/logs
       - ./plugins:/opt/airflow/plugins:ro
     command: >
       bash -c "
         airflow db migrate &&
-        airflow users create --username ${AIRFLOW_ADMIN_USER:-admin} --password ${AIRFLOW_ADMIN_PASSWORD:-admin} --firstname Admin --lastname User --role Admin --email admin@example.com || true &&
+        (airflow users create --username ${AIRFLOW_ADMIN_USER:-admin} --password ${AIRFLOW_ADMIN_PASSWORD:-admin} --firstname Admin --lastname User --role Admin --email admin@example.com || true) &&
         airflow webserver & airflow scheduler
       "
 
