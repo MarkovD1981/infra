@@ -14,3 +14,14 @@ env:
       secretKeyRef:
         name: dbt-sales-secret
         key: password
+
+# securityContext для dbt-runner (K8s CronJob)
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 50000
+  runAsGroup: 0
+  fsGroup: 0
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

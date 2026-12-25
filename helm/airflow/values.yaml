@@ -7,6 +7,10 @@ webserver:
     username: admin
     password: admin
     email: admin@example.com
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 50000
+    allowPrivilegeEscalation: false
 
 postgresql:
   enabled: true
@@ -31,3 +35,14 @@ env:
     value: "postgres-primary.dwh.svc.cluster.local"
   - name: AIRFLOW_CONN_DWH_DEFAULT
     value: "postgresql://dbt_sales:${DBT_SALES_PASSWORD}@postgres-primary.dwh.svc.cluster.local:5432/dwh"
+
+# securityContext для Airflow (webserver, scheduler, workers)
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 50000
+  runAsGroup: 0
+  fsGroup: 0
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

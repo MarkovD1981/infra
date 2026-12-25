@@ -34,6 +34,8 @@ jobs:
         run: cd terraform && terraform validate
 
       - uses: azure/setup-helm@v4
+      - name: Helm dependency build
+        run: helm dependency build helm/airflow
       - name: Helm lint
         run: |
           helm lint helm/airflow
@@ -46,3 +48,12 @@ jobs:
       - uses: sqlfluff/sqlfluff-github-action@v1
         with:
           paths: postgres/patroni/init
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
